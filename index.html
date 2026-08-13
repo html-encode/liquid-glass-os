@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1KWMBC7ZDE"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-1KWMBC7ZDE');
+</script>
+<title>Liquid Glass OS - Demo</title>
+<meta name="description" content="A sleek, browser-based operating system UI featuring interactive glassmorphic effects.">
+<style>
+
+.lg {border-radius: 25px;
+    backdrop-filter: blur(25px) saturate(150%);
+    -webkit-backdrop-filter: blur(25px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, .5);
+    background: rgba(255, 255, 255, .4);
+    box-shadow: 0px 3px 15px rgba(255, 255, 255, .5);
+   }
+
+.rf {width: 150px;
+     height: 50px;
+     position: relative;
+     margin-bottom: 8px;
+    }
+    
+.rb {width: 55px; 
+     height: 45px;
+     margin: 2px;
+     outline: none;
+     position: absolute;
+     right: 90px;
+     transition: background 0.75s ease, right 0.5s ease;
+    }
+    
+.vf {width: 250px;
+     height: 10px;
+     position: relative;
+     overflow: hidden;
+    }
+    
+.vl {border-radius: 0px;
+     width: 125px;
+     height: 10px;
+     position: absolute;
+     margin: 0px;
+     transition: width 0.5s ease, background 0.75s ease;
+    }
+</style>
+</head>
+<body style="background-color: violet;">
+<div class="rf lg" onclick="slideAnimation()"><button class="rb lg" id="slider1"></button></div>
+<div class="vf lg"><div class="vl lg" id="vl"></div></div>
+
+
+<script>
+let on = false;
+const slider1 = document.getElementById("slider1");
+function playSyntheticClick() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sine';
+        
+        oscillator.frequency.setValueAtTime(250, audioCtx.currentTime); 
+        oscillator.frequency.exponentialRampToValueAtTime(2500, audioCtx.currentTime + 0.08);
+
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.08);
+    } catch(e) {
+        console.log("Audio Context Blocked:", e);
+    }
+}
+async function slideAnimation() {
+playSyntheticClick();
+if (on == false) {
+slider1.style.background = "rgba(0, 250, 0, .75)";
+slider1.style.right = "0px";
+on = true;
+}
+else if(on == true) {
+
+slider1.style.background = "rgba(250, 250, 250, .5)";
+slider1.style.right = "90px";
+on = false;
+}
+}
+function sleep(ms) {
+return new Promise(resolve => setTimeout(resolve, ms));
+}
+</script>
+<script>
+window.addEventListener("keydown", function(event) {
+if (event.key === "w") {
+    event.preventDefault();
+    increaseVolume();
+    }
+});
+
+window.addEventListener("keydown", function(event) {
+if (event.key === "s") {
+    event.preventDefault();
+    decreaseVolume();
+    }
+});
+</script>
+<script>
+const lvl = document.getElementById("vl");
+let z = 50;
+const max = 250;
+let pl = z/100*max;
+
+// Volume Manager:
+function updateVolumeColor() {
+    if (z > 75) {
+        lvl.style.background = "rgba(250, 0, 50, .5)";
+    } 
+    else if (z > 40) {
+        lvl.style.background = "rgba(255, 255, 50, .5)";
+    }
+    else if (z >= 0) {
+        lvl.style.background = "rgba(250, 250, 250, .5)";
+    }
+}
+
+async function increaseVolume() {
+    if (z < 100) {
+        z += 5;
+        pl = (z/100) * max;
+        await sleep(100);
+        lvl.style.width = pl + "px";
+        updateVolumeColor();
+    }
+}
+
+async function decreaseVolume() {
+    if (z > 0) {
+        z -= 5;
+        pl = (z/100) * max;
+        await sleep(100);
+        lvl.style.width = pl + "px";
+        updateVolumeColor();
+    }
+}
+
+</script>
+</body>
+</html>
